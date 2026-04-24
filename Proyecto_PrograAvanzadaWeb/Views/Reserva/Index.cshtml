@@ -1,0 +1,288 @@
+@using Microsoft.AspNetCore.Http
+@model Proyecto_PrograAvanzadaWeb.Models.ReservaIndexViewModel
+@{
+    ViewData["Title"] = "Mis Reservas";
+    var rolSesion = Context.Session.GetString("Rol");
+    var esAdmin = rolSesion == "Administrador";
+}
+
+<div class="container-xl py-4">
+
+    @* ── Header ─────────────────────────────────────────── *@
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-bookmark-heart-fill me-2 text-primary"></i>
+                @(esAdmin ? "Todas las Reservas" : "Mis Reservas")
+            </h2>
+            <p class="text-muted mb-0">
+                <i class="bi bi-layers me-1"></i>
+                @Model.Reservas.Count() reserva(s) encontrada(s)
+            </p>
+        </div>
+        @if (!esAdmin)
+        {
+            <a asp-controller="Catalogo" asp-action="Index" class="btn btn-primary">
+                <i class="bi bi-collection me-1"></i> Ir al Catálogo
+            </a>
+        }
+    </div>
+
+    @* ── Alertas ─────────────────────────────────────────── *@
+    @if (!string.IsNullOrEmpty(Model.MensajeExito))
+    {
+        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 rounded-3 mb-3">
+            <i class="bi bi-check-circle-fill fs-5"></i>
+            <span>@Model.MensajeExito</span>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (!string.IsNullOrEmpty(Model.MensajeError))
+    {
+        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 rounded-3 mb-3">
+            <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+            <span>@Model.MensajeError</span>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @* ── Filtro por estado ───────────────────────────────── *@
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" asp-action="Index">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-funnel me-1 text-primary"></i> Estado
+                        </label>
+                        <select name="estadoId" class="form-select" onchange="this.form.submit()">
+                            <option value="">— Todos —</option>
+                            @foreach (var e in Model.Estados)
+                            {
+                                <option value="@e.Estado_ID"
+                                        selected="@(Model.FiltroEstadoId == e.Estado_ID ? "selected" : null)">
+                                    @e.Estado
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        @if (Model.FiltroEstadoId.HasValue)
+                        {
+                            <a asp-action="Index" class="btn btn-outline-secondary w-100">
+                                <i class="bi bi-x-lg me-1"></i> Limpiar
+                            </a>
+                        }
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @* ── Tabla de reservas ───────────────────────────────── *@
+    @if (!Model.Reservas.Any())
+    {
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-bookmark-x fs-1 d-block mb-3 text-secondary"></i>
+            <h5 class="mb-2">Sin reservas</h5>
+            <p class="small">
+                @if (esAdmin)
+                {
+                    <text>No hay reservas registradas con los filtros seleccionados.</text>
+                }
+                else
+                {
+                    <text>No tenés reservas activas. Podés reservar desde el catálogo cuando un material no esté disponible.</text>
+                }
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm border-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Material</th>
+                            @if (esAdmin)
+                            {
+                                <th>Socio</th>
+                            }
+                            <th>Fecha de Reserva</th>
+                            <th>Estado</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.Reservas)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="text-muted small">#@r.Reserva_ID</span>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">@r.Titulo</div>
+                                    <small class="text-muted">@r.Codigo · @r.NombreAutor</small>
+                                </td>
+                                @if (esAdmin)
+                                {
+                                    <td>
+                                        <div class="fw-semibold small">@r.NombreUsuario</div>
+                                        <small class="text-muted">@r.EmailUsuario</small>
+                                    </td>
+                                }
+                                <td>
+                                    <small class="text-muted">
+                                        <i class="bi bi-calendar3 me-1"></i>
+                                        @r.FechaReserva.ToString("dd/MM/yyyy HH:mm")
+                                    </small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-@r.ColorEstado bg-opacity-75"
+                                          style="font-size:.72rem;">
+                                        <i class="bi @r.IconoEstado me-1"></i>@r.NombreEstado
+                                    </span>
+                                </td>
+                                <td class="text-center">
+
+                                    @* Socio: solo puede cancelar si está Pendiente *@
+                                    @if (!esAdmin && r.NombreEstado == "Pendiente")
+                                    {
+                                        <button class="btn btn-sm btn-outline-danger rounded-3"
+                                                onclick="abrirCancelar(@r.Reserva_ID, '@r.Titulo')"
+                                                title="Cancelar reserva">
+                                            <i class="bi bi-x-circle me-1"></i>Cancelar
+                                        </button>
+                                    }
+
+                                    @* Admin: puede cambiar el estado de cualquier reserva *@
+                                    @if (esAdmin)
+                                    {
+                                        <button class="btn btn-sm btn-outline-secondary rounded-3"
+                                                onclick="abrirCambiarEstado(@r.Reserva_ID, '@r.Titulo')"
+                                                title="Cambiar estado">
+                                            <i class="bi bi-arrow-repeat me-1"></i>Estado
+                                        </button>
+                                    }
+
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+
+</div>
+
+
+@* ════════════════════════════════════════════════════════════
+   MODAL: Confirmar Cancelación (Socio)
+   ════════════════════════════════════════════════════════════ *@
+@if (!esAdmin)
+{
+    <div class="modal fade" id="modalCancelar" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        Cancelar Reserva
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-3">
+                        ¿Cancelar la reserva del material
+                        <strong id="txtCancelarNombre"></strong>?
+                    </p>
+                    <div class="alert alert-warning d-flex gap-2 align-items-center rounded-3 py-2 mb-0">
+                        <i class="bi bi-info-circle-fill"></i>
+                        <span style="font-size:.85rem">Esta acción no se puede deshacer.</span>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <form asp-action="Cancelar" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" id="cancelarReservaId" name="reservaId" />
+                        <input type="hidden" id="cancelarEstadoId" name="estadoCanceladoId" value="" />
+                        <button type="button" class="btn btn-outline-secondary me-2" data-bs-dismiss="modal">
+                            Volver
+                        </button>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-x-circle me-1"></i> Cancelar Reserva
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+@* ════════════════════════════════════════════════════════════
+   MODAL: Cambiar Estado (Administrador)
+   ════════════════════════════════════════════════════════════ *@
+@if (esAdmin)
+{
+    <div class="modal fade" id="modalCambiarEstado" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-arrow-repeat me-2"></i>
+                        Cambiar Estado de Reserva
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form asp-action="CambiarEstado" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="modal-body">
+                        <p class="small text-muted mb-3" id="txtCambiarEstado"></p>
+                        <input type="hidden" id="cambiarEstadoReservaId" name="reservaId" />
+                        <label class="form-label fw-semibold">Nuevo Estado</label>
+                        <select name="estadoId" class="form-select" required>
+                            @foreach (var e in Model.Estados)
+                            {
+                                <option value="@e.Estado_ID">@e.Estado</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg me-1"></i> Aplicar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+
+@section Scripts {
+    <script>
+        // ID del estado "Cancelada" obtenido desde el modelo
+        const estadoCanceladaId = @(Model.Estados.FirstOrDefault(e => e.Estado == "Cancelada")?.Estado_ID ?? 0);
+
+        // ── Modal Cancelar (Socio) ───────────────────────────────
+        function abrirCancelar(id, titulo) {
+            document.getElementById('cancelarReservaId').value = id;
+            document.getElementById('cancelarEstadoId').value  = estadoCanceladaId;
+            document.getElementById('txtCancelarNombre').textContent = titulo;
+            new bootstrap.Modal(document.getElementById('modalCancelar')).show();
+        }
+
+        // ── Modal Cambiar Estado (Admin) ─────────────────────────
+        function abrirCambiarEstado(id, titulo) {
+            document.getElementById('cambiarEstadoReservaId').value = id;
+            document.getElementById('txtCambiarEstado').textContent =
+                `Seleccioná el nuevo estado para la reserva de "${titulo}":`;
+            new bootstrap.Modal(document.getElementById('modalCambiarEstado')).show();
+        }
+    </script>
+}

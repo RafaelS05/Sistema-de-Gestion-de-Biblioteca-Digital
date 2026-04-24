@@ -1,0 +1,6 @@
+@API_Proyecto_PrograAvanzadaWeb_HostAddress = http://localhost:5165
+
+GET {{API_Proyecto_PrograAvanzadaWeb_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,108 @@
+﻿@model Proyecto_PrograAvanzadaWeb.Models.CambiarContrasennaViewModel
+
+@{
+    ViewData["Title"] = "Cambiar contraseña";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-xl-7">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+
+                <div class="bg-dark text-white p-4">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-circle bg-light text-dark d-flex justify-content-center align-items-center fw-bold"
+                             style="width: 68px; height: 68px; font-size: 1.4rem;">
+                            @(string.IsNullOrWhiteSpace(Context.Session.GetString("NombreCompleto"))
+                                ? "U"
+                                : Context.Session.GetString("NombreCompleto")!.Substring(0, 1).ToUpper())
+                        </div>
+
+                        <div>
+                            <h2 class="mb-1 fs-3">Mi perfil</h2>
+                            <div class="opacity-75">@Context.Session.GetString("NombreCompleto")</div>
+                            <div class="opacity-75 small">@Context.Session.GetString("CorreoElectronico")</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    <div class="mb-4">
+                        <h3 class="fw-semibold mb-1">Cambiar contraseña</h3>
+                        <p class="text-muted mb-0">
+                            Actualice su contraseña para mantener su cuenta segura.
+                        </p>
+                    </div>
+
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger rounded-3 mb-4">
+                            @ViewBag.Error
+                        </div>
+                    }
+
+                    @if (ViewBag.Mensaje != null)
+                    {
+                        <div class="alert alert-success rounded-3 mb-4">
+                            @ViewBag.Mensaje
+                        </div>
+                    }
+
+                    <form id="formCambiarContrasenna"
+                          asp-action="CambiarContrasenna"
+                          asp-controller="Usuario"
+                          method="post"
+                          autocomplete="off">
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="ContrasennaActual" class="form-label fw-semibold"></label>
+                            <input asp-for="ContrasennaActual"
+                                   id="ContrasennaActual"
+                                   class="form-control rounded-3"
+                                   placeholder="Ingrese su contraseña actual"
+                                   autocomplete="current-password" />
+                            <span asp-validation-for="ContrasennaActual" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="NuevaContrasenna" class="form-label fw-semibold"></label>
+                            <input asp-for="NuevaContrasenna"
+                                   id="NuevaContrasenna"
+                                   type="password"
+                                   class="form-control rounded-3"
+                                   placeholder="Ingrese la nueva contraseña"
+                                   autocomplete="new-password" />
+                            <span asp-validation-for="NuevaContrasenna" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="ConfirmarContrasenna" class="form-label fw-semibold"></label>
+                            <input asp-for="ConfirmarContrasenna"
+                                   id="ConfirmarContrasenna"
+                                   type="password"
+                                   class="form-control rounded-3"
+                                   placeholder="Confirme la nueva contraseña"
+                                   autocomplete="new-password" />
+                            <span asp-validation-for="ConfirmarContrasenna" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-dark rounded-3 px-4">
+                                <i class="bi bi-shield-lock me-2"></i>
+                                Actualizar contraseña
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+        <script src="~/js/cambiarContrasenna.js"></script>
+    
+}

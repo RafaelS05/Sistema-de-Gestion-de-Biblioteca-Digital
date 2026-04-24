@@ -1,0 +1,184 @@
+﻿@{
+    ViewData["Title"] = "Homepage";
+}
+
+<!-- Header-->
+<header class="py-5" style="background-image:url('/images/6872132.jpg'); background-size:cover; background-position:center;">
+    <div class="container px-5">
+        <div class="row gx-5 align-items-center justify-content-center">
+            <div class="col-lg-8 col-xl-7 col-xxl-6">
+                <div class="my-5 text-center text-xl-start">
+                    <h1 class="display-5 fw-bolder text-dark mb-2">Acceda al conocimiento sin límites</h1>
+                    <p class="lead fw-normal text-dark-50 mb-4">Bienvenido a nuestra biblioteca virtual, un espacio diseñado para facilitar el acceso a libros digitales, fomentar la lectura y apoyar el aprendizaje de estudiantes y lectores de todas las edades</p>
+                    <div class="d-grid gap-3 d-sm-flex justify-content-center">
+                        <a class="btn btn-primary btn-lg px-4 shadow" asp-controller="Catalogo" asp-action="Index">Explorar Libros</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Features section-->
+<section class="py-5" id="features">
+    <div class="container px-5 my-5">
+        <div class="row gx-5">
+            <div class="col-lg-4 mb-5 mb-lg-0">
+                <h2 class="fw-bolder mb-0">Una biblioteca digital pensada para aprender</h2>
+            </div>
+            <div class="col-lg-8">
+                <div class="row gx-5 row-cols-1 row-cols-md-2">
+
+                    <div class="col mb-5 h-100">
+                        <div class="feature bg-primary bg-gradient text-white rounded-3 mb-3">
+                            <i class="bi bi-book"></i>
+                        </div>
+                        <h2 class="h5">Amplio catálogo de libros</h2>
+                        <p class="mb-0">Accede a una colección variada de libros digitales organizados por categorías para facilitar tu búsqueda.</p>
+                    </div>
+
+                    <div class="col mb-5 h-100">
+                        <div class="feature bg-primary bg-gradient text-white rounded-3 mb-3">
+                            <i class="bi bi-search"></i>
+                        </div>
+                        <h2 class="h5">Búsqueda rápida e inteligente</h2>
+                        <p class="mb-0">Encuentra tus libros favoritos mediante filtros por título, autor, género o palabras clave.</p>
+                    </div>
+
+                    <div class="col mb-5 mb-md-0 h-100">
+                        <div class="feature bg-primary bg-gradient text-white rounded-3 mb-3">
+                            <i class="bi bi-laptop"></i>
+                        </div>
+                        <h2 class="h5">Acceso desde cualquier dispositivo</h2>
+                        <p class="mb-0">Consulta los libros desde tu computadora, tablet o celular sin restricciones.</p>
+                    </div>
+
+                    <div class="col h-100">
+                        <div class="feature bg-primary bg-gradient text-white rounded-3 mb-3">
+                            <i class="bi bi-person-check"></i>
+                        </div>
+                        <h2 class="h5">Perfil personalizado</h2>
+                        <p class="mb-0">Guarda tus libros favoritos y lleva un registro de tus lecturas en tu cuenta personal.</p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* <!-- Testimonial section-->
+<div class="py-5 bg-light">
+    <div class="container px-5 my-5">
+        <div class="row gx-5 justify-content-center">
+            <div class="col-lg-10 col-xl-7">
+                <div class="text-center">
+                    <div class="fs-4 mb-4 fst-italic">"Working with Start Bootstrap templates has saved me tons of development time when building new projects! Starting with a Bootstrap template just makes things easier!"</div>
+                    <div class="d-flex align-items-center justify-content-center">
+                        <img class="rounded-circle me-3" src="https://dummyimage.com/40x40/ced4da/6c757d" alt="..." />
+                        <div class="fw-bold">
+                            Tom Ato
+                            <span class="fw-bold text-primary mx-1">/</span>
+                            CEO, Pomodoro
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div> *@
+<!-- Blog preview section-->
+<section class="py-5">
+    <div class="container px-5 my-5">
+        <div class="row gx-5 justify-content-center">
+            <div class="col-lg-8 col-xl-6">
+                <div class="text-center">
+                    <h2 class="fw-bolder">Nuestro blog</h2>
+                    <p class="lead fw-normal text-muted mb-5">Lecturas, recomendaciones y contenido para amantes de los libros.</p>
+                </div>
+            </div>
+        </div>
+        <div class="row gx-5">
+            <div class="row gx-5">
+
+                <!-- Card 1: Día del Libro -->
+                <div class="col-lg-4 mb-5">
+                    <div class="card h-100 shadow border-0">
+                        <img class="card-img-top" src="/images/3706220.jpg" alt="Día Mundial del Libro" />
+                        <div class="card-body p-4">
+                            <div class="badge bg-success bg-gradient rounded-pill mb-2">Especial</div>
+                            <a class="text-decoration-none link-dark stretched-link" href="#!">
+                                <h5 class="card-title mb-3">Día Mundial del Libro: por qué leer transforma vidas</h5>
+                            </a>
+                            <p class="card-text mb-0">
+                                Descubre el origen del Día del Libro y cómo la lectura impacta el desarrollo personal,
+                                educativo y cultural en todas las etapas de la vida.
+                            </p>
+                        </div>
+                        <div class="card-footer p-4 pt-0 bg-transparent border-top-0">
+                            <div class="small text-muted">23 de abril · 5 min de lectura</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Top 10 libros -->
+                <div class="col-lg-4 mb-5">
+                    <div class="card h-100 shadow border-0">
+                        <img class="card-img-top" src="/images/6832744.jpg" alt="Top 10 libros recomendados" />
+                        <div class="card-body p-4">
+                            <div class="badge bg-primary bg-gradient rounded-pill mb-2">Top 10</div>
+                            <a class="text-decoration-none link-dark stretched-link" href="#!">
+                                <h5 class="card-title mb-3">Top 10 libros que no te puedes perder este año</h5>
+                            </a>
+                            <p class="card-text mb-0">
+                                Una selección especial de libros recomendados por género, ideales para ampliar
+                                tu biblioteca personal y descubrir nuevas lecturas.
+                            </p>
+                        </div>
+                        <div class="card-footer p-4 pt-0 bg-transparent border-top-0">
+                            <div class="small text-muted">Recomendaciones · 7 min de lectura</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Guía de lectura -->
+                <div class="col-lg-4 mb-5">
+                    <div class="card h-100 shadow border-0">
+                        <img class="card-img-top" src="/images/8749709.jpg" alt="Hábito de la lectura" />
+                        <div class="card-body p-4">
+                            <div class="badge bg-warning bg-gradient rounded-pill mb-2">Guía</div>
+                            <a class="text-decoration-none link-dark stretched-link" href="#!">
+                                <h5 class="card-title mb-3">Cómo crear el hábito de leer sin frustrarte</h5>
+                            </a>
+                            <p class="card-text mb-0">
+                                Consejos prácticos para incorporar la lectura en tu rutina diaria, incluso si
+                                tienes poco tiempo o estás retomando el hábito.
+                            </p>
+                        </div>
+                        <div class="card-footer p-4 pt-0 bg-transparent border-top-0">
+                            <div class="small text-muted">Lectura · 6 min de lectura</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+@*         <!-- Call to action-->
+        <aside class="bg-primary bg-gradient rounded-3 p-4 p-sm-5 mt-5">
+            <div class="d-flex align-items-center justify-content-between flex-column flex-xl-row text-center text-xl-start">
+                <div class="mb-4 mb-xl-0">
+                    <div class="fs-3 fw-bold text-white">New products, delivered to you.</div>
+                    <div class="text-white-50">Sign up for our newsletter for the latest updates.</div>
+                </div>
+                <div class="ms-xl-4">
+                    <div class="input-group mb-2">
+                        <input class="form-control" type="text" placeholder="Email address..." aria-label="Email address..." aria-describedby="button-newsletter" />
+                        <button class="btn btn-outline-light" id="button-newsletter" type="button">Sign up</button>
+                    </div>
+                    <div class="small text-white-50">We care about privacy, and will never share your data.</div>
+                </div>
+            </div>
+        </aside> *@
+    </div>
+</section>

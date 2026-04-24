@@ -1,0 +1,163 @@
+@using Microsoft.AspNetCore.Http
+@model IEnumerable<Proyecto_PrograAvanzadaWeb.Models.ResenaViewModel>
+
+@{
+    ViewData["Title"] = "Moderación de Reseñas";
+}
+
+<div class="container-xl py-4">
+    @Html.AntiForgeryToken()
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-chat-square-text me-2 text-primary"></i>
+                Moderación de Reseñas
+            </h2>
+            <p class="text-muted mb-0">@Model.Count() reseña(s) pendiente(s) de revisión</p>
+        </div>
+        <a asp-controller="Catalogo" asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Volver al Catálogo
+        </a>
+    </div>
+
+    @if (TempData["MensajeExito"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show d-flex gap-2 align-items-center rounded-3">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>@TempData["MensajeExito"]</span>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["MensajeError"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show d-flex gap-2 align-items-center rounded-3">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span>@TempData["MensajeError"]</span>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-check2-all fs-1 d-block mb-3 text-success"></i>
+            <h5>¡Todo moderado!</h5>
+            <p class="small">No hay reseñas pendientes de revisión.</p>
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm border-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Material</th>
+                            <th>Usuario</th>
+                            <th>Calificación</th>
+                            <th>Comentario</th>
+                            <th>Fecha</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model)
+                        {
+                            <tr>
+                                <td><span class="fw-semibold">@r.TituloMaterial</span></td>
+                                <td>
+                                    <i class="bi bi-person-fill me-1 text-muted"></i>
+                                    @r.NombreUsuario
+                                </td>
+                                <td>
+                                    @Html.Raw(r.Estrellas)
+                                    <small class="text-muted ms-1">(@r.Calificacion/5)</small>
+                                </td>
+                                <td style="max-width:300px">
+                                    <p class="mb-0 small"
+                                           style="overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;">
+                                        @r.Comentario
+                                    </p>
+                                </td>
+                                <td class="text-muted small">
+                                    @r.FechaCreacion.ToString("dd/MM/yyyy HH:mm")
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-flex gap-2 justify-content-center">
+                                        <button type="button" class="btn btn-sm btn-success"
+                                                onclick="abrirModalModerar(
+                                            @r.Resena_ID, 1,
+                                            '@Html.Raw(r.NombreUsuario.Replace("'", "\\\'"))',
+                                            '@Html.Raw(r.Comentario.Replace("'", "\\\'").Replace("\n", " "))',
+                                            '@r.TituloMaterial')">
+                                            <i class="bi bi-check-lg me-1"></i>Aprobar
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-danger"
+                                                onclick="abrirModalModerar(
+                                            @r.Resena_ID, 2,
+                                            '@Html.Raw(r.NombreUsuario.Replace("'", "\\\'"))',
+                                            '@Html.Raw(r.Comentario.Replace("'", "\\\'").Replace("\n", " "))',
+                                            '@r.TituloMaterial')">
+                                            <i class="bi bi-x-lg me-1"></i>Rechazar
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+@* Confirmar moderación *@
+<div class="modal fade" id="modalModerar" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered" style="max-width:480px">
+        <div class="modal-content border-0 shadow">
+
+            <div class="modal-header text-white" id="modalModerarHeader">
+                <h5 class="modal-title fw-bold" id="modalModerarTitulo"></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body p-4">
+                <div class="p-3 rounded-3 bg-light mb-2">
+                    <small class="text-muted fw-semibold d-block mb-1">
+                        <i class="bi bi-book me-1"></i>Material
+                    </small>
+                    <span id="modalModerarMaterial" class="fw-semibold"></span>
+                </div>
+                <div class="p-3 rounded-3 bg-light mb-2">
+                    <small class="text-muted fw-semibold d-block mb-1">
+                        <i class="bi bi-person-fill me-1"></i>Usuario
+                    </small>
+                    <span id="modalModerarUsuario"></span>
+                </div>
+                <div class="p-3 rounded-3 bg-light mb-3">
+                    <small class="text-muted fw-semibold d-block mb-1">
+                        <i class="bi bi-chat-left-text me-1"></i>Comentario
+                    </small>
+                    <p id="modalModerarComentario" class="mb-0 small text-secondary"></p>
+                </div>
+                <p id="modalModerarPregunta" class="mb-0 text-center fw-semibold small"></p>
+            </div>
+
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x me-1"></i>Cancelar
+                </button>
+                <form id="formModerar" asp-action="Moderar" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="moderarResenaId" name="resenaId" />
+                    <input type="hidden" id="moderarEstadoId" name="estadoId" />
+                    <button type="submit" id="btnConfirmarModerar" class="btn">
+                        Confirmar
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>

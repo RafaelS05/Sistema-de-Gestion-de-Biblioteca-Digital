@@ -1,0 +1,436 @@
+@using Microsoft.AspNetCore.Http
+@model Proyecto_PrograAvanzadaWeb.Models.CatalogoIndexViewModel
+@{
+    ViewData["Title"] = "Catálogo de Materiales";
+    var rolSesion = Context.Session.GetString("Rol");
+    var esAdmin = rolSesion == "Administrador";
+}
+
+<div class="container-xl py-4">
+    @Html.AntiForgeryToken()
+
+    @* ── Header ─────────────────────────────────────────── *@
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-collection-fill me-2 text-primary"></i>
+                Catálogo de Materiales
+            </h2>
+            <p class="text-muted mb-0">
+                <i class="bi bi-layers me-1"></i>
+                @Model.Materiales.Count() material(es) encontrado(s)
+            </p>
+        </div>
+        @if (esAdmin)
+        {
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalRegistrar">
+                <i class="bi bi-plus-lg me-1"></i> Nuevo Material
+            </button>
+        }
+    </div>
+
+    @* ── Alertas ─────────────────────────────────────────── *@
+    @if (!string.IsNullOrEmpty(Model.MensajeExito))
+    {
+        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 rounded-3 mb-3">
+            <i class="bi bi-check-circle-fill fs-5"></i>
+            <span>@Model.MensajeExito</span>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (!string.IsNullOrEmpty(Model.MensajeError))
+    {
+        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 rounded-3 mb-3">
+            <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+            <span>@Model.MensajeError</span>
+            <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @* ── Filtros ─────────────────────────────────────────── *@
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" asp-action="Index">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-funnel me-1 text-primary"></i> Estado
+                        </label>
+                        <select name="estadoId" class="form-select" onchange="this.form.submit()">
+                            <option value="">— Todos —</option>
+                            @foreach (var e in Model.Estados)
+                            {
+                                <option value="@e.Estado_ID"
+                                        selected="@(Model.FiltroEstadoId == e.Estado_ID ? "selected" : null)">
+                                    @e.Estado
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-tag me-1 text-primary"></i> Categoría
+                        </label>
+                        <select name="categoriaId" class="form-select" onchange="this.form.submit()">
+                            <option value="">— Todas —</option>
+                            @foreach (var c in Model.Categorias)
+                            {
+                                <option value="@c.Categoria_ID"
+                                        selected="@(Model.FiltroCategoriaId == c.Categoria_ID ? "selected" : null)">
+                                    @c.Categoria
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-search me-1 text-primary"></i> Buscar título
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white">
+                                <i class="bi bi-search text-muted"></i>
+                            </span>
+                            <input type="text" id="searchInput" class="form-control"
+                                   placeholder="Filtrar en tiempo real..." />
+                            @if (Model.FiltroEstadoId.HasValue || Model.FiltroCategoriaId.HasValue)
+                            {
+                                <a asp-action="Index" class="btn btn-outline-secondary" title="Limpiar filtros">
+                                    <i class="bi bi-x-lg"></i>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @* ── Grid de tarjetas ───────────────────── *@
+    @if (!Model.Materiales.Any())
+    {
+        <div class="text-center py-5 text-muted">
+            <i class="bi bi-book-half fs-1 d-block mb-3 text-secondary"></i>
+            <h5 class="mb-2">Sin resultados</h5>
+            <p class="small">Intentá con otros filtros o agregá nuevos materiales.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4" id="gridMateriales">
+            @foreach (var m in Model.Materiales)
+            {
+                <div class="col-lg-4 col-md-6 card-wrap"
+                     data-titulo="@m.Titulo.ToLower()">
+                    <div class="card h-100 shadow-sm border-0 material-card"
+                         style="cursor:pointer;transition:transform .15s,box-shadow .15s;"
+                         onclick="abrirDetalle(@m.Material_Catalogo_ID)"
+                         title="Ver detalle">
+
+                        <div class="card-img-wrap" id="img-wrap-@m.Material_Catalogo_ID">
+                            <div class="card-img-placeholder" id="placeholder-@m.Material_Catalogo_ID">
+                                <div class="spinner-border spinner-border-sm text-secondary mb-1" role="status"></div>
+                                <small class="text-muted">Cargando...</small>
+                            </div>
+                            <div class="card-state-bar bg-@m.ColorEstado"></div>
+                        </div>
+
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge bg-light text-secondary border fw-normal" style="font-size:.72rem;">
+                                    @m.Codigo
+                                </span>
+                                <span class="badge bg-primary bg-opacity-10 text-primary" style="font-size:.72rem;">
+                                    @m.Categoria
+                                </span>
+                            </div>
+
+                            <h6 class="card-titulo">@m.Titulo</h6>
+
+                            @* Autor *@
+                            <p class="text-muted small mb-2">
+                                <i class="bi bi-person-fill me-1"></i>@m.NombreAutor
+                            </p>
+
+                            <p class="card-descripcion">@m.Descripcion</p>
+
+                            <div class="d-flex justify-content-between align-items-center mt-auto">
+                                <div class="d-flex align-items-center gap-1">
+                                    <i class="bi bi-stack text-primary"></i>
+                                    <span class="fw-bold">@m.CantidadDisponible</span>
+                                    <span class="text-muted small">/ @m.CantidadTotal</span>
+                                </div>
+                                <span class="badge bg-@m.ColorEstado bg-opacity-25 text-@m.ColorEstado"
+                                      style="font-size:.62rem;border-radius:20px;padding:.22rem .6rem">
+                                    <i class="bi @m.IconoEstado me-1"></i>@m.NombreEstado
+                                </span>
+                            </div>
+
+                            @if (esAdmin)
+                            {
+                                <div class="d-flex gap-2 mt-3 pt-2 border-top" onclick="event.stopPropagation()">
+                                    <button class="btn btn-sm btn-outline-primary flex-fill"
+                                            onclick="abrirEditar(@m.Material_Catalogo_ID, event)">
+                                        <i class="bi bi-pencil me-1"></i>Editar
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+
+@* Detalle *@
+<div class="modal fade" id="modalDetalle" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title" id="detalleTitulo"></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="detalleBody">
+                <div class="text-center py-3">
+                    <div class="spinner-border text-primary" role="status"></div>
+
+                    <form id="formResena" asp-controller="Resena" asp-action="Registrar"
+                          method="post" class="d-none">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" id="resenaMaterialId" name="Material_Catalogo_ID" />
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (esAdmin)
+{
+    @* Registrar Material *@
+    <div class="modal fade" id="modalRegistrar" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-plus-circle me-2"></i>Nuevo Material
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form asp-action="RegistrarMaterial" method="post" id="formRegistrar">
+                    @Html.AntiForgeryToken()
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label asp-for="FormRegistrar.Codigo" class="form-label fw-semibold"></label>
+                                <input asp-for="FormRegistrar.Codigo" class="form-control" placeholder="LIB-0001" />
+                                <span asp-validation-for="FormRegistrar.Codigo" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-8">
+                                <label asp-for="FormRegistrar.Titulo" class="form-label fw-semibold"></label>
+                                <input asp-for="FormRegistrar.Titulo" class="form-control" placeholder="Título del material" />
+                                <span asp-validation-for="FormRegistrar.Titulo" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="FormRegistrar.Descripcion" class="form-label fw-semibold"></label>
+                                <textarea asp-for="FormRegistrar.Descripcion" class="form-control"
+                                          rows="3" placeholder="Descripción o sinopsis"></textarea>
+                                <span asp-validation-for="FormRegistrar.Descripcion" class="text-danger small"></span>
+                            </div>
+                            <div class="col-12">
+                                <label asp-for="FormRegistrar.NombreAutor" class="form-label fw-semibold"></label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white">
+                                        <i class="bi bi-person-fill text-muted"></i>
+                                    </span>
+                                    <input asp-for="FormRegistrar.NombreAutor" class="form-control"
+                                           placeholder="Ej: Gabriel García Márquez" />
+                                </div>
+                                <span asp-validation-for="FormRegistrar.NombreAutor" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="FormRegistrar.CantidadTotal" class="form-label fw-semibold"></label>
+                                <input asp-for="FormRegistrar.CantidadTotal" type="number" min="1" class="form-control" />
+                                <span asp-validation-for="FormRegistrar.CantidadTotal" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="FormRegistrar.CantidadDisponible" class="form-label fw-semibold"></label>
+                                <input asp-for="FormRegistrar.CantidadDisponible" type="number" min="0" class="form-control" />
+                                <span asp-validation-for="FormRegistrar.CantidadDisponible" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="FormRegistrar.Categoria_ID" class="form-label fw-semibold"></label>
+                                <select asp-for="FormRegistrar.Categoria_ID" class="form-select">
+                                    <option value="0">— Seleccionar —</option>
+                                    @foreach (var cat in Model.Categorias)
+                                    {
+                                        <option value="@cat.Categoria_ID">@cat.Categoria</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="FormRegistrar.Categoria_ID" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="FormRegistrar.Estado_ID" class="form-label fw-semibold"></label>
+                                <select asp-for="FormRegistrar.Estado_ID" class="form-select">
+                                    <option value="0">— Seleccionar —</option>
+                                    @foreach (var est in Model.Estados)
+                                    {
+                                        <option value="@est.Estado_ID">@est.Estado</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="FormRegistrar.Estado_ID" class="text-danger small"></span>
+                            </div>
+
+                            @* ── Sección de imágenes ── *@
+                            <div class="col-12">
+                                <hr />
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-images me-1 text-primary"></i>
+                                    Imágenes
+                                    <span class="text-muted fw-normal small">(opcional · JPG PNG WEBP · máx 5MB c/u)</span>
+                                </label>
+                                <div class="upload-area" onclick="document.getElementById('archivosRegistrar').click()">
+                                    <i class="bi bi-cloud-upload fs-4 d-block mb-1 text-primary"></i>
+                                    <span>Hacé clic o arrastrá imágenes aquí</span><br>
+                                    <small class="text-muted">Se subirán luego de guardar el material</small>
+                                </div>
+                                <input type="file" id="archivosRegistrar"
+                                       accept="image/jpeg,image/png,image/webp,image/gif"
+                                       multiple class="d-none"
+                                       onchange="previsualizarImagenes(this, 'previewRegistrar')" />
+                                <div id="previewRegistrar" class="preview-grid"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-primary" onclick="guardarMaterialConImagenes()">
+                            <i class="bi bi-save me-1"></i> Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    @* Editar Material *@
+    <div class="modal fade" id="modalEditar" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title">
+                        <i class="bi bi-pencil-square me-2"></i>Editar Material
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form asp-action="EditarMaterial" method="post" id="formEditar">
+                    @Html.AntiForgeryToken()
+                    <div class="modal-body">
+                        <input type="hidden" id="editId" name="Material_Catalogo_ID" />
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label fw-semibold">Código</label>
+                                <input type="text" id="editCodigo" name="Codigo" class="form-control" maxlength="20" required />
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label fw-semibold">Título</label>
+                                <input type="text" id="editTitulo" name="Titulo" class="form-control" maxlength="200" required />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Descripción</label>
+                                <textarea id="editDescripcion" name="Descripcion" class="form-control" rows="3" maxlength="1000" required></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Autor</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white">
+                                        <i class="bi bi-person-fill text-muted"></i>
+                                    </span>
+                                    <input type="text" id="editNombreAutor" name="NombreAutor"
+                                           class="form-control" maxlength="150" required placeholder="Nombre del autor" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Cantidad Total</label>
+                                <input type="number" id="editCantidadTotal" name="CantidadTotal" class="form-control" min="1" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Cantidad Disponible</label>
+                                <input type="number" id="editCantidadDisponible" name="CantidadDisponible" class="form-control" min="0" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Categoría</label>
+                                <select id="editCategoria" name="Categoria_ID" class="form-select" required>
+                                    @foreach (var cat in Model.Categorias)
+                                    {
+                                        <option value="@cat.Categoria_ID">@cat.Categoria</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Estado</label>
+                                <select id="editEstado" name="Estado_ID" class="form-select" required>
+                                    @foreach (var est in Model.Estados)
+                                    {
+                                        <option value="@est.Estado_ID">@est.Estado</option>
+                                    }
+                                </select>
+                            </div>
+
+                            @* ── Imágenes en edición ── *@
+                            <div class="col-md-6">
+                                <hr />
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-images me-1 text-primary"></i>
+                                    Imágenes actuales
+                                </label>
+                                <div id="galeriaEditar" class="preview-grid mb-3">
+                                    <small class="text-muted">
+                                        <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                                        Cargando...
+                                    </small>
+                                </div>
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-plus-circle me-1 text-primary"></i>
+                                    Agregar imágenes
+                                </label>
+                                <div class="upload-area" onclick="document.getElementById('archivosEditar').click()">
+                                    <i class="bi bi-cloud-upload fs-5 d-block mb-1 text-primary"></i>
+                                    <small>Hacé clic o arrastrá imágenes aquí</small>
+                                </div>
+                                <input type="file" id="archivosEditar"
+                                       accept="image/jpeg,image/png,image/webp,image/gif"
+                                       multiple class="d-none"
+                                       onchange="previsualizarImagenes(this, 'previewEditar')" />
+                                <div id="previewEditar" class="preview-grid"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer bg-light">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-primary" onclick="guardarEdicionConImagenes()">
+                            <i class="bi bi-save me-1"></i> Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @* Subida de imágenes *@
+    <form id="formSubirImagenes" asp-controller="Imagen"
+          asp-action="SubirImagenes" method="post"
+          enctype="multipart/form-data" class="d-none">
+        @Html.AntiForgeryToken()
+        <input type="hidden" id="subirMaterialId" name="materialId" />
+    </form>
+}
+
+@section Scripts {
+    <script>
+        window.APP_ROL = '@Context.Session.GetString("Rol")';
+    </script>
+}

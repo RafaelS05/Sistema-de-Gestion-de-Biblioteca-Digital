@@ -1,0 +1,158 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="" />
+    <meta name="author" content="" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>Biblioteca Digital</title>
+    <!-- Favicon-->
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+    <!-- Bootstrap icons-->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css" rel="stylesheet" />
+    <!-- Core theme CSS (includes Bootstrap)-->
+    <link href="~/css/styles.css" rel="stylesheet" />
+</head>
+<body class="d-flex flex-column h-100">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container px-5">
+            <a class="navbar-brand text-center m-0"
+               asp-controller="Home" asp-action="HomePage">Biblioteca Digital</a>
+            <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarSupportedContent"
+                    aria-controls="navbarSupportedContent"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center gap-1">
+
+                    <li class="nav-item">
+                        <a class="nav-link px-2" asp-controller="Catalogo" asp-action="Index">Catálogo</a>
+                    </li>
+
+                    @if (Context.Session.GetString("UsuarioId") != null)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-nowrap d-flex align-items-center px-2" asp-controller="Reserva" asp-action="Index">
+                                <i class="bi me-1"></i>
+                                @(Context.Session.GetString("Rol") == "Administrador"
+                                    ? "Todas las Reservas"
+                                    : "Mis Reservas")
+                            </a>
+                        </li>
+                    }
+
+                    @if (Context.Session.GetString("Rol") == "Administrador")
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-nowrap d-flex align-items-center px-2" asp-controller="Prestamos" asp-action="Index">
+                                <i class="bi me-1"></i>Préstamos
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link text-nowrap d-flex align-items-center px-2" asp-controller="Resena" asp-action="Moderacion">
+                                <i class="bi checked me-1"></i>Reseñas
+                            </a>
+                        </li>
+                    }
+                    else if (Context.Session.GetString("UsuarioId") != null)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-nowrap d-flex align-items-center px-2" asp-controller="Prestamos" asp-action="Index">
+                                <i class="bi me-1"></i>Mis Préstamos
+                            </a>
+                        </li>
+                    }
+
+                    @if (Context.Session.GetString("UsuarioId") != null)
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2 py-1 text-nowrap px-2"
+                                   href="#"
+                                   id="navbarUsuario"
+                                   role="button"
+                                   data-bs-toggle="dropdown"
+                                   aria-expanded="false"
+                                   style="min-height: 40px;">
+                                <span class="rounded-circle bg-light text-dark d-inline-flex justify-content-center align-items-center flex-shrink-0"
+                                      style="width: 32px; height: 32px; font-weight: 600; line-height: 1;">
+                                    @(string.IsNullOrEmpty(Context.Session.GetString("NombreCompleto"))
+                                        ? "U"
+                                        : Context.Session.GetString("NombreCompleto")!.Substring(0, 1).ToUpper())
+                                </span>
+                                <span>@Context.Session.GetString("NombreCompleto")</span>
+                            </a>
+
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3"
+                                aria-labelledby="navbarUsuario">
+                                <li>
+                                    <h6 class="dropdown-header">
+                                        @Context.Session.GetString("CorreoElectronico")
+                                    </h6>
+                                </li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center gap-2"
+                                           asp-controller="Usuario"
+                                           asp-action="CambiarContrasenna">
+                                        <i class="bi bi-shield-lock"></i>
+                                        Cambiar contraseña
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center gap-2 text-danger"
+                                           asp-controller="Usuario"
+                                           asp-action="Logout">
+                                        <i class="bi bi-box-arrow-right"></i>
+                                        Cerrar sesión
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                       
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Usuario" asp-action="Login">
+                                <i class="bi bi-person-circle me-1"></i>Iniciar sesión
+                            </a>
+                        </li>
+                    }
+
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-shrink-0 pb-3">
+        @RenderBody()
+    </main>
+
+    <footer class="bg-dark py-3 mt-auto">
+        <div class="container px-5">
+            <div class="text-center">
+                <div class="small m-0 text-white">© Biblioteca Digital 2026</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap core JS-->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Core theme JS-->
+    <script src="~/js/scripts.js"></script>
+    <script src="~/js/catalogo.js"></script>
+    <script src="~/js/moderacion.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>
